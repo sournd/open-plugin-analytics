@@ -1,0 +1,10 @@
+{
+  "spec": "0.1",
+  "operator": "Example Audio Ltd",
+  "privacy_url": "https://example.com/privacy",
+  "erasure_contact": "privacy@example.com",
+  "consent_model": "notice",
+  "retention_days": 365,
+  "stores_ip": false,
+  "stores_country": false
+}

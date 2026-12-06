@@ -1,0 +1,68 @@
+{
+  "spec": "0.1",
+  "context": {
+    "product": "example-synth",
+    "kind": "plugin",
+    "version": "1.4.0",
+    "install_id": "3f2f5f3e-8d19-4d3e-9c1a-2f6a1b7c9d0e",
+    "os": "windows",
+    "os_version": "Windows 11 24H2",
+    "host": "live",
+    "host_version": "12.1",
+    "format": "vst3",
+    "channel": "direct"
+  },
+  "events": [
+    {
+      "event": "launched",
+      "ts": 1764844800
+    },
+    {
+      "event": "crashed",
+      "ts": 1764844800,
+      "props": {
+        "seconds": 1840,
+        "reason": "unknown",
+        "stage": "preset_browser",
+        "report_id": "5c1b9c0e7f2a4d16"
+      }
+    },
+    {
+      "event": "trial_started",
+      "ts": 1764844805,
+      "props": {
+        "days": 14
+      }
+    },
+    {
+      "event": "license_failed",
+      "ts": 1764844990,
+      "props": {
+        "reason": "no_network"
+      }
+    },
+    {
+      "event": "license_activated",
+      "ts": 1764845010,
+      "props": {
+        "edition": "standard",
+        "provider": "moonbase"
+      }
+    },
+    {
+      "event": "trial_ended",
+      "ts": 1764845010,
+      "props": {
+        "reason": "activated"
+      }
+    },
+    {
+      "event": "perf_sample",
+      "ts": 1764848400,
+      "props": {
+        "cpu_pct": 7.5,
+        "xruns": 0
+      }
+    }
+  ]
+}

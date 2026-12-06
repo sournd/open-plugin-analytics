@@ -1,0 +1,20 @@
+{
+  "spec": "0.1",
+  "context": {
+    "product": "example-mixer-panel",
+    "kind": "addon",
+    "version": "0.5.2",
+    "install_id": "9b1c7c1e-52a4-4b7e-a0f3-6d2f0c8e4a11",
+    "os": "windows",
+    "os_version": "Windows 11",
+    "host": "example-daw",
+    "host_version": "3.1.2",
+    "format": "addon"
+  },
+  "events": [
+    { "event": "first_run", "ts": 1764844800 },
+    { "event": "launched", "ts": 1764844800 },
+    { "event": "panel_opened", "ts": 1764844810, "props": { "panel": "sounds" } },
+    { "event": "panel_closed", "ts": 1764844870, "props": { "panel": "sounds", "seconds": 60 } }
+  ]
+}

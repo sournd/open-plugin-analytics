@@ -1,0 +1,25 @@
+{
+  "spec": "0.1",
+  "context": {
+    "product": "example-synth",
+    "kind": "plugin",
+    "version": "1.4.0",
+    "install_id": "3f2f5f3e-8d19-4d3e-9c1a-2f6a1b7c9d0e",
+    "os": "macos",
+    "os_version": "macOS 15.2",
+    "host": "reaper",
+    "host_version": "7.30",
+    "format": "vst3",
+    "channel": "direct"
+  },
+  "events": [
+    { "event": "launched", "ts": 1764844800 },
+    { "event": "opened", "ts": 1764844805 },
+    { "event": "preset_loaded", "ts": 1764844861, "props": { "preset": "Glass Pad", "source": "factory" } },
+    { "event": "preset_loaded", "ts": 1764844990, "props": { "source": "user" } },
+    { "event": "control_changed", "ts": 1764845002, "props": { "control": "filter_cutoff" } },
+    { "event": "error_shown", "ts": 1764845100, "props": { "reason": "preset_file_unreadable" } },
+    { "event": "closed", "ts": 1764845400, "props": { "seconds": 595 } },
+    { "event": "panel_closed", "ts": 1764760000, "version": "1.3.2", "props": { "panel": "settings", "seconds": 41 } }
+  ]
+}

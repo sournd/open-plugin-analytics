@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/sournd/open-plugin-analytics/main/schema/remote.schema.json",
+  "title": "Open Plugin Analytics 0.1: remote description",
+  "description": "What a receiver answers to GET <remote>. See SPEC.md section 6.2.",
+  "type": "object",
+  "required": [
+    "spec",
+    "operator",
+    "privacy_url",
+    "erasure_contact",
+    "consent_model",
+    "retention_days",
+    "stores_ip"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "spec": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "operator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "privacy_url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "erasure_contact": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 256
+    },
+    "consent_model": {
+      "enum": [
+        "opt_in",
+        "notice"
+      ]
+    },
+    "retention_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "stores_ip": {
+      "const": false
+    },
+    "stores_country": {
+      "description": "True when the receiver keeps the country a request came from. It never keeps the address (rule R1). Left out, it means false.",
+      "type": "boolean"
+    }
+  }
+}

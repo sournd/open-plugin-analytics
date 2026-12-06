@@ -1,0 +1,398 @@
+# Open Plugin Analytics: the specification
+
+Version 0.1 (draft)
+
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119.
+
+## 1. What this is
+
+A small, open standard for anonymous usage analytics in audio plugins and in add-ons that run
+inside a host application. It defines:
+
+- what the person using the product is promised (section 3),
+- one wire format, sent to a **remote** that the developer chooses and runs (sections 4 to 6),
+- how a client, a receiver and a host must behave (sections 7 to 9).
+
+There is no central server. Every developer chooses where their products send: a receiver they
+run themselves, or a hosted receiver they have picked. Either way the data is the developer's,
+and the promises of section 3 are theirs to keep.
+
+## 2. Roles and words
+
+| Word | Meaning |
+|---|---|
+| **Product** | A plugin, an add-on or a standalone app that sends events. |
+| **Developer** | Whoever ships the product and chooses the remote. |
+| **Person** | Whoever is using the product. The standard exists to protect them. |
+| **Client** | The code inside the product that queues and sends events. |
+| **Remote** | One HTTPS URL, set by the developer, that receives events. |
+| **Receiver** | The server behind the remote, run by the developer or by a service acting for them. |
+| **Host** | The application a product runs inside: a DAW, or an app with add-ons. |
+| **Install ID** | A random identifier for one installation. It maps to nothing. |
+
+## 3. The promises
+
+These are the reason the standard exists. A product that breaks one of them does not conform,
+whatever else it gets right.
+
+**P1. Anonymous.** No event, in any field, carries personal data. That means no name, email,
+account or user name, machine name, IP address, hardware serial, file path, or the name of a
+project, session, track or file.
+
+**P2. Ours, never theirs.** A text value may travel only if the developer wrote it: a factory
+preset name, a parameter ID, a fixed label, one of the developer's own error sentences. Anything
+the person typed, named, recorded or loaded MUST NOT travel. When a value might be theirs, the
+client sends a placeholder (`user`, `other` or `unlisted`) in its place.
+
+**P3. No content.** No audio, no MIDI, no lyrics, no text the person wrote.
+
+**P4. The switch.** The product's own interface has a switch for analytics. Turning it off stops
+all sending at once, deletes everything queued and unsent, and sends one last `opt_out` event so
+the developer can honour it on the server. Nothing is sent after that.
+
+**P5. Nothing hidden.** Beside the switch, the product shows the Install ID (with a way to copy
+it), the host name of the remote, and a link to the developer's privacy policy.
+
+**P6. Erasure.** The person can quote their Install ID to the developer and have every event
+from it deleted.
+
+**P7. Never in the way.** Analytics never runs on the audio thread, never blocks the interface,
+and fails silently. A dead network or a dead remote changes nothing the person can see or hear.
+
+## 4. Consent
+
+### 4.1 States
+
+A client holds one of three states, stored on the device:
+
+| State | Meaning |
+|---|---|
+| `unset` | The person has not chosen yet. |
+| `granted` | The person agreed, or acknowledged the notice and left analytics on. |
+| `denied` | The person turned analytics off. |
+
+### 4.2 Models
+
+The developer declares one consent model, and the remote publishes it (section 6):
+
+- **`opt_in`**: nothing is sent while the state is `unset`. Events start only after `granted`.
+- **`notice`**: the product shows a notice on first run that says what is collected, links the
+  privacy policy and offers the switch. Events MAY be sent while the state is `unset`.
+
+Which model is lawful depends on where the developer and the person are. This standard does
+not give legal advice. A host or a store MAY require `opt_in`.
+
+### 4.3 Rules
+
+- While `denied`, a client MUST NOT send anything except the single `opt_out` of promise P4.
+- Moving from `denied` to `granted` sends one `opt_in` event, then sending resumes.
+- A client SHOULD treat the environment variable `DO_NOT_TRACK=1` as `denied`.
+- When a host supplies a consent state (section 9), `denied` from the host MUST win.
+- A developer MAY share one consent choice and one Install ID across their own products on a
+  machine. Two developers MUST NOT share either.
+- When the remote stores the country a request came from (rule R1), the notice or the question
+  the person sees MUST say so.
+- When a client sends `language`, the notice or the question the person sees MUST say so.
+
+## 5. The wire format
+
+### 5.1 Sending
+
+```
+POST <remote>
+Content-Type: application/json
+```
+
+```json
+{
+  "spec": "0.1",
+  "context": {
+    "product": "example-synth",
+    "kind": "plugin",
+    "version": "1.4.0",
+    "install_id": "3f2f5f3e-8d19-4d3e-9c1a-2f6a1b7c9d0e",
+    "os": "macos",
+    "os_version": "macOS 15.2",
+    "language": "en",
+    "host": "reaper",
+    "host_version": "7.30",
+    "format": "vst3",
+    "channel": "direct"
+  },
+  "events": [
+    { "event": "launched", "ts": 1764844800 },
+    { "event": "preset_loaded", "ts": 1764844861, "props": { "preset": "Glass Pad", "source": "factory" } }
+  ]
+}
+```
+
+`context` holds the fields that are the same for every event in the batch. Any context field
+MAY also appear on a single event, where it replaces the context value for that event. This
+covers events queued under an older version and sent after an update.
+
+### 5.2 Fields
+
+| Field | Required | Rules |
+|---|---|---|
+| `spec` | yes | The spec version the client follows, `major.minor`. |
+| `product` | yes | The developer's slug for the product: `^[a-z0-9][a-z0-9-]{0,63}$`. |
+| `install_id` | yes | A random version 4 UUID (section 5.4). |
+| `event` | yes | `^[a-z][a-z0-9_]{0,63}$`. Section 5.5 reserves some names. |
+| `ts` | yes | Unix time in seconds when the event happened, not when it was sent. |
+| `kind` | no | `plugin`, `addon`, `app` or `installer`. |
+| `version` | no | The product's version, up to 32 characters. |
+| `os` | no | `macos`, `windows`, `linux`, `ios` or `android`. |
+| `os_version` | no | A version string only, up to 64 characters. |
+| `language` | no | The language the system runs in, as a two-letter ISO 639-1 code in lowercase (`^[a-z]{2}$`). Only the system's main language: never the region, never the list of languages. |
+| `host` | no | A lowercase slug for the host application, or `standalone`. |
+| `host_version` | no | The host's own version string, up to 64 characters. |
+| `format` | no | `vst3`, `au`, `aax`, `clap`, `lv2`, `standalone` or `addon`. |
+| `channel` | no | Where this build was downloaded from, as a slug the developer chooses. It describes the build, never the person. |
+| `props` | no | Event detail (section 5.3). |
+
+A client MUST NOT add other top-level fields. Everything else goes in `props`.
+
+### 5.3 Props
+
+- A flat object. Values are strings, numbers or booleans. No nesting, no arrays, no null.
+- At most 20 keys per event. `config_snapshot` MAY carry up to 120.
+- Keys match `^[a-z][a-z0-9_]{0,63}$`. String values are at most 256 characters.
+- Promises P1 to P3 apply to every key and every value.
+
+### 5.4 The Install ID
+
+- Generated on the device, at random, on first run. A version 4 UUID.
+- MUST NOT be derived from hardware, an account, a licence key or anything else that
+  identifies a person or a machine.
+- MUST NOT be linked to an account or a licence on the server without separate, explicit
+  consent that says the link is being made.
+- Stays the same across updates. A reinstall MAY produce a new one.
+
+### 5.5 Reserved events
+
+A client MAY send any event name. These names are reserved: when a client sends one, it MUST
+mean this, and it MUST carry the listed props. Props marked optional MAY be left out.
+
+**Running and using**
+
+| Event | Meaning | Props |
+|---|---|---|
+| `launched` | The product started. Once per process. | none |
+| `first_run` | The first launch of this installation. | none |
+| `upgraded` | The first launch after an update. | `from` (the old version) |
+| `opened` | The product's window opened. | none |
+| `closed` | The product's window closed. | `seconds` |
+| `panel_opened` | A named panel or page opened. | `panel` |
+| `panel_closed` | The same panel closed. | `panel`, `seconds` |
+| `control_changed` | The person moved a control by hand. Automation and preset recalls do not count. | `control` |
+| `preset_loaded` | A preset loaded successfully. | `source` (`factory` or `user`), and `preset` only when `source` is `factory` |
+| `error_shown` | The product showed the person an error. | `reason` (one of the developer's own fixed strings, or `other`) |
+| `config_snapshot` | How the product is set right now. At most once an hour. | the developer's own keys |
+| `audio_context` | The audio setup changed. | `sample_rate`, `block_size`, `channels` |
+| `opt_out` | The person turned analytics off. The last event. | none |
+| `opt_in` | The person turned analytics back on. | none |
+
+**Stability**
+
+| Event | Meaning | Props |
+|---|---|---|
+| `crashed` | The run before this one ended without a clean exit. Sent at the next launch (rule C9). It says the process died, not that this product caused it. | `seconds` (how long that run lasted), `reason` (a signal or exception name, one of the developer's own labels, or `unknown`); optional `stage` (the developer's label for what the product was last doing) and `report_id` (section 5.8) |
+| `hang_detected` | The interface stopped answering for longer than the developer's threshold, then recovered. | `seconds` |
+| `perf_sample` | A reading of the product's own load. At most once an hour. | `cpu_pct`; optional `xruns` |
+
+**Licences and trials**
+
+| Event | Meaning | Props |
+|---|---|---|
+| `trial_started` | A trial began on this installation. | optional `days` |
+| `trial_ended` | A trial finished. | `reason` (`expired`, `activated` or `other`) |
+| `license_activated` | A licence was accepted on this installation. | optional `edition`, and `provider` (the developer's slug for the licensing system, such as `ilok`, `moonbase`, `keygen` or `own`) |
+| `license_deactivated` | A licence was removed from this installation. | none |
+| `license_failed` | A licence check or an activation failed. | `reason` (one of the developer's own fixed strings, or `other`) |
+
+No licence event carries the licence key, any value derived from it, an account, an order, an
+email address, or a dongle or machine identifier (promise P1, section 5.4).
+
+**Installing and updating**
+
+| Event | Meaning | Props |
+|---|---|---|
+| `install_started` | An installer began. | none |
+| `install_finished` | An installer completed. | `formats` (what was installed, as one comma-separated string such as `vst3,au`); optional `seconds` |
+| `install_failed` | An installer stopped with an error. | `reason` (one of the developer's own fixed strings, or `other`) |
+| `uninstalled` | The product's own uninstaller removed it. | none |
+| `update_offered` | The product told the person an update exists. | `to` (the new version) |
+| `update_accepted` | The person chose to get the update. | `to` |
+
+An installer or a download manager is a client like any other, with `kind` set to `installer`.
+Section 4 applies to it in full: under `opt_in` it sends nothing until the person has agreed.
+It SHOULD create the Install ID that the product then uses, so an installation is counted once.
+
+Once a developer has shipped an event name, they SHOULD NOT rename it or change what it means.
+A series is only useful if it stays comparable across releases.
+
+### 5.6 Limits
+
+- At most 25 events per request.
+- At most 64 KB per request body.
+
+### 5.7 Responses
+
+| Status | Meaning | The client then |
+|---|---|---|
+| `202` with `{"accepted": n}` | Stored. | removes those events from its queue |
+| `400` or `422` | The batch is malformed. | drops the batch and does not retry it |
+| `410` | This remote is retired. | stops sending for good and clears its queue |
+| `429` | Too many requests. | keeps the batch and tries again at its next scheduled send |
+| anything else, or no answer | A temporary failure. | keeps the batch and tries again at its next scheduled send |
+
+### 5.8 What stays out of a batch
+
+- **Crash dumps and stack traces.** They can hold file paths, user names and pieces of memory,
+  so they MUST NOT travel in an event. A developer who collects them does so with a crash
+  reporting tool, under that tool's own consent. The `crashed` event MAY carry `report_id`, the
+  identifier that tool gave the report, so the two can be read side by side.
+- **Purchases, accounts and licence records.** These live on the developer's own servers or with
+  their licensing provider. They are not events, and rule R6 forbids joining them to an
+  Install ID without separate consent.
+
+## 6. The remote
+
+### 6.1 Setting it
+
+The developer sets the remote: one HTTPS URL, fixed in the build or in the product's own
+configuration. A client MUST NOT send to any other address, and MUST NOT accept a remote from
+the network.
+
+A client SHOULD accept a test override (an environment variable or a debug setting) so a
+developer can point a build at a local receiver. A remote on `localhost`, `127.0.0.1` or `[::1]`
+MAY use plain HTTP. Every other remote MUST use HTTPS.
+
+### 6.2 Describing it
+
+A receiver MUST answer `GET <remote>` with a JSON description of who is listening:
+
+```json
+{
+  "spec": "0.1",
+  "operator": "Example Audio Ltd",
+  "privacy_url": "https://example.com/privacy",
+  "erasure_contact": "privacy@example.com",
+  "consent_model": "notice",
+  "retention_days": 365,
+  "stores_ip": false,
+  "stores_country": false
+}
+```
+
+A product, a host or the person can read this to see where events go and on what terms.
+`stores_ip` MUST be `false` for a conforming receiver (section 8).
+
+`stores_country` is optional, and leaving it out means `false`. A receiver that keeps the
+country a request came from (rule R1) MUST publish it as `true`.
+
+## 7. Client behaviour
+
+**C1.** A client MUST NOT do network or file work on the audio thread, and MUST NOT make the
+interface wait for a send.
+
+**C2.** A client MUST keep unsent events in a local queue that survives a restart, so an
+offline session loses nothing.
+
+**C3.** A client SHOULD send in batches: about 20 seconds after launch, then hourly, and
+whenever 20 events are waiting. It SHOULD NOT send once per event.
+
+**C4.** The queue MUST have a cap (500 events or more is suggested). When full, the oldest
+events are dropped first.
+
+**C5.** A client SHOULD hold events that arrive in bursts (a control being ridden, a window
+being dragged) to one per event and key per minute, so a burst cannot push rarer events out of
+the queue.
+
+**C6.** A client MUST report an outcome only after checking it. `preset_loaded` means the load
+succeeded.
+
+**C7.** Turning the switch off MUST follow promise P4 exactly: purge, one `opt_out`, silence.
+
+**C8.** A client MUST NOT send a value it cannot show to be the developer's own (promise P2).
+
+**C9.** A client that runs inside a host MUST NOT install a crash handler, a signal handler or
+an exception filter for the whole process: the process belongs to the host. To report
+`crashed`, a client sets a marker when it starts, clears it on a clean exit, and looks for a
+marker left behind at the next launch. In an add-on that is a web page, the marker is kept only
+while the page is on screen, so `crashed` there means the page ended while the person could see
+it without being hidden or left first.
+
+## 8. Receiver behaviour
+
+**R1.** A receiver MUST NOT store the IP address of a request with its events. Using it for a
+moment to limit request rates is allowed.
+
+A receiver MAY also read the country from the address as the request arrives, and store that
+country with the events as a two-letter ISO 3166-1 code. It MUST then discard the address at
+once, MUST NOT store anything finer than the country, and MUST publish `stores_country` as
+`true` (section 6.2).
+
+**R2.** A receiver MUST reject a request that breaks section 5 with `400` or `422`, and SHOULD
+say which field was wrong.
+
+**R3.** A receiver MUST delete raw events once they are older than the `retention_days` it
+publishes. Totals with no Install ID in them MAY be kept.
+
+**R4.** On `opt_out`, a receiver MUST stop using that Install ID's events for anything new, and
+MUST either delete them or mark them as withdrawn. On `opt_in` it MAY resume.
+
+**R5.** A receiver MUST be able to delete every event for one Install ID on request (promise
+P6), including any copy it has passed to another system.
+
+**R6.** A receiver MUST NOT join an Install ID to an account, a licence or an order without the
+consent described in section 5.4.
+
+**R7.** A receiver SHOULD limit request rates and SHOULD NOT require a secret from the client.
+A secret shipped inside a product is not a secret.
+
+**R8.** A developer MAY publish what they collect as open data. Published figures MUST be
+counts only, MUST leave out installs that opted out, and SHOULD be rounded or delayed so that
+no single install can be picked out.
+
+## 9. Host behaviour
+
+A host is an application that runs other people's products: a DAW that loads plugins, or an
+app with an add-on system. A host does not need to do anything for this standard to work. A
+host that wants to help SHOULD offer the following, and a product running in such a host MUST
+use it.
+
+**H1. One consent switch.** The host asks the person once, and tells each product the answer:
+`unset`, `granted` or `denied`. The host MAY also offer a switch for each product.
+
+**H2. An Install ID for each developer.** The host gives each developer's products a stable,
+random identifier that is different for every developer, so no two developers can match up
+the same person.
+
+**H3. A place to look.** The host lists, for each installed product, the remote's host name and
+the description from section 6.2, so the person can see what is sent where without opening
+each product.
+
+**H4. Hands off.** A host MUST NOT read, redirect or copy a product's events, and MUST NOT
+attach its own identifiers to them.
+
+## 10. Conformance
+
+A product conforms when its client meets every MUST in sections 3 to 7. A receiver conforms
+when it meets every MUST in sections 5, 6 and 8. A host conforms when it meets H4, and offers
+H1 to H3 if it claims host support.
+
+A developer who says a product "follows Open Plugin Analytics" is making the promises of
+section 3 to the people who use it.
+
+## 11. Versions
+
+The spec uses `major.minor`. A minor version only adds optional fields, reserved events or
+SHOULD-level advice. A change that could break a conforming client or receiver is a new major
+version. A receiver SHOULD accept every minor version of the major versions it supports.
+
+## 12. Licence
+
+This text is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). Credit
+"Open Plugin Analytics by sOURnd" and link to
+https://github.com/sournd/open-plugin-analytics.

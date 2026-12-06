@@ -1,0 +1,14 @@
+{
+  "name": "open-plugin-analytics-kit-tests",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Tests for the Open Plugin Analytics kit: a local catcher and one test file for each client.",
+  "scripts": {
+    "catcher": "node catcher.mjs 8787",
+    "test": "node --test juce.test.mjs js.test.mjs installer.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.0"
+  }
+}

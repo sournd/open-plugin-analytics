@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/sournd/open-plugin-analytics/main/schema/batch.schema.json",
+  "title": "Open Plugin Analytics 0.1: batch",
+  "description": "The JSON body a client POSTs to its remote. See SPEC.md section 5.",
+  "type": "object",
+  "required": [
+    "spec",
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "spec": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 25,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "product": {
+          "$ref": "#/$defs/field_product"
+        },
+        "install_id": {
+          "$ref": "#/$defs/field_install_id"
+        },
+        "kind": {
+          "$ref": "#/$defs/field_kind"
+        },
+        "version": {
+          "$ref": "#/$defs/field_version"
+        },
+        "os": {
+          "$ref": "#/$defs/field_os"
+        },
+        "os_version": {
+          "$ref": "#/$defs/field_os_version"
+        },
+        "language": {
+          "$ref": "#/$defs/field_language"
+        },
+        "host": {
+          "$ref": "#/$defs/field_host"
+        },
+        "host_version": {
+          "$ref": "#/$defs/field_host_version"
+        },
+        "format": {
+          "$ref": "#/$defs/field_format"
+        },
+        "channel": {
+          "$ref": "#/$defs/field_channel"
+        }
+      }
+    },
+    "props": {
+      "type": "object",
+      "maxProperties": 120,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "maxLength": 256
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "event",
+        "ts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        },
+        "product": {
+          "$ref": "#/$defs/field_product"
+        },
+        "install_id": {
+          "$ref": "#/$defs/field_install_id"
+        },
+        "kind": {
+          "$ref": "#/$defs/field_kind"
+        },
+        "version": {
+          "$ref": "#/$defs/field_version"
+        },
+        "os": {
+          "$ref": "#/$defs/field_os"
+        },
+        "os_version": {
+          "$ref": "#/$defs/field_os_version"
+        },
+        "language": {
+          "$ref": "#/$defs/field_language"
+        },
+        "host": {
+          "$ref": "#/$defs/field_host"
+        },
+        "host_version": {
+          "$ref": "#/$defs/field_host_version"
+        },
+        "format": {
+          "$ref": "#/$defs/field_format"
+        },
+        "channel": {
+          "$ref": "#/$defs/field_channel"
+        }
+      },
+      "if": {
+        "properties": {
+          "event": {
+            "const": "config_snapshot"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "props": {
+            "type": "object",
+            "maxProperties": 20
+          }
+        }
+      }
+    },
+    "field_product": {
+      "$ref": "#/$defs/slug"
+    },
+    "field_install_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "field_kind": {
+      "enum": [
+        "plugin",
+        "addon",
+        "app",
+        "installer"
+      ]
+    },
+    "field_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "field_os": {
+      "enum": [
+        "macos",
+        "windows",
+        "linux",
+        "ios",
+        "android"
+      ]
+    },
+    "field_os_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "field_language": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "field_host": {
+      "$ref": "#/$defs/slug"
+    },
+    "field_host_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "field_format": {
+      "enum": [
+        "vst3",
+        "au",
+        "aax",
+        "clap",
+        "lv2",
+        "standalone",
+        "addon"
+      ]
+    },
+    "field_channel": {
+      "$ref": "#/$defs/slug"
+    }
+  },
+  "$comment": "The schema cannot express two rules from SPEC.md 5.2: after merging context into each event, product and install_id must both be present. A receiver checks those after the merge."
+}

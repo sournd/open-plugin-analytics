@@ -1,0 +1,10 @@
+{
+  "spec": "0.1",
+  "context": {
+    "product": "example-synth",
+    "install_id": "3f2f5f3e-8d19-4d3e-9c1a-2f6a1b7c9d0e"
+  },
+  "events": [
+    { "event": "preset_loaded", "ts": 1764844861, "props": { "preset": { "name": "My Song Lead" } } }
+  ]
+}
