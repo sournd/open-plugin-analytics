@@ -11,6 +11,7 @@ inside a host application. It defines:
 
 - what the person using the product is promised (section 3),
 - one wire format, sent to a **remote** that the developer chooses and runs (sections 4 to 6),
+- how a developer describes their own events, so dashboards can explain them (section 6.3),
 - how a client, a receiver and a host must behave (sections 7 to 9).
 
 There is no central server. Every developer chooses where their products send: a receiver they
@@ -295,6 +296,110 @@ A product, a host or the person can read this to see where events go and on what
 `stores_country` is optional, and leaving it out means `false`. A receiver that keeps the
 country a request came from (rule R1) MUST publish it as `true`.
 
+### 6.3 Describing the events: the `apa` folder
+
+Events and props are named by the developer, so a dashboard can show `voice_added` but cannot
+say what it means. A developer MAY publish a folder named `apa` that says, in plain JSON, what
+their product's events and props are, so that a receiver or a dashboard can label them and
+explain them to whoever reads the figures.
+
+**Where it lives.** The folder sits at the root of a public repository whose files can be read
+over HTTPS without signing in. It does not have to be the product's own repository: a
+developer MAY keep a public repository that holds only this folder, and one folder MAY describe
+several products. How a receiver is pointed at the repository is up to the receiver.
+
+**What is in it.** Only JSON, and no code of any kind:
+
+| File | Required | Contents |
+|---|---|---|
+| `apa/apa.json` | yes | The manifest: the spec version, the products described, and any of the sections below. |
+| `apa/<name>.json` | no | A part: more `groups`, `events`, `props` or `channels`, listed in the manifest's `parts`. |
+
+A part's name matches `^[a-z0-9][a-z0-9_-]{0,63}\.json$`. A reader fetches the manifest, then
+each part it lists, and nothing else, so the folder can be read without listing a directory.
+
+**The manifest.**
+
+```json
+{
+  "spec": "0.1",
+  "products": {
+    "example-synth": {
+      "name": "Example Synth",
+      "description": "A two-oscillator synth with a step sequencer.",
+      "url": "https://example.com/synth"
+    }
+  },
+  "groups": {
+    "sound": { "label": "Sound", "description": "Building and changing the sound." }
+  },
+  "events": {
+    "voice_added": {
+      "label": "Voice added",
+      "description": "The person added an oscillator voice to the patch.",
+      "group": "sound",
+      "props": { "waveform": {}, "voices": { "description": "Voices in the patch after this one." } }
+    }
+  },
+  "props": {
+    "waveform": {
+      "label": "Waveform",
+      "type": "string",
+      "values": { "saw": "Saw", "square": "Square", "other": "Something else" }
+    },
+    "voices": { "label": "Voices", "type": "number", "summary": "average" }
+  },
+  "channels": { "direct": "Direct download" },
+  "parts": ["controls.json"]
+}
+```
+
+| Field | Required | Rules |
+|---|---|---|
+| `spec` | yes | The spec version the folder follows, `major.minor`. |
+| `products` | yes | One entry for each `product` slug the folder describes (section 5.2), with `name` (required), `description` and `url` (HTTPS). |
+| `groups` | no | Sections a dashboard can sort events into. Each has `label` (required) and `description`. |
+| `events` | no | One entry for each event name. Each has `label` (required), `description`, `group` (a key of `groups`), `props`, `since` (the product version that first sent it) and `deprecated` (`true` once the product no longer sends it). |
+| `props` | no | One entry for each prop key, shared by every event that carries it. Each has `label` (required), `description`, `type` (`string`, `number` or `boolean`), `unit`, `values` and `summary`. |
+| `channels` | no | A label for each `channel` slug the products use. |
+| `parts` | no | The part files to read, at most 20. |
+
+An event's `props` is an object whose keys are the prop keys that event carries. Each value is
+a prop entry with every field optional, laid over the shared entry of the same key in `props`:
+`{}` takes the shared entry as it is.
+
+A prop's `values` gives a label to each value the prop can take, keyed by the value as it is
+sent (`"true"` and `"false"` for booleans, and numbers written as in the batch). A prop's
+`summary` says how a dashboard should sum it up: `breakdown` (a count for each value, the
+default for strings and booleans), `sum`, `average` or `range` (the default for numbers).
+`unit` is a short label such as `seconds`, `ms`, `percent`, `hz` or `db`.
+
+**Reserved events and props.** An entry MAY describe a reserved event (section 5.5) or its
+props, to label values the developer chose: the `control` IDs of `control_changed`, the panels
+of `panel_opened`, the labels of `link_opened`, the reasons of `error_shown`, or the keys of
+`config_snapshot`. It MUST NOT give a reserved event or prop a different meaning; a reader MAY
+keep its own label for them.
+
+**Limits.** The manifest and each part are at most 256 KB of UTF-8. Across the folder: at most
+1,000 events, 2,000 props, 100 groups and 500 values for one prop. Labels are at most 64
+characters and descriptions at most 500, as plain text. A key defined in two files is an error,
+and an event's `group` MUST be a group defined somewhere in the folder.
+
+**Rules.**
+
+- The folder describes; it never decides. A receiver MUST NOT reject, drop or alter an event
+  because the folder does not describe it, and an event or value the folder leaves out is shown
+  under its own name.
+- A reader MUST treat every string in the folder as plain text: never as markup, never as a
+  link other than a product's `url`, never as something to run.
+- A reader MUST validate the folder against `schema/apa.schema.json` (and each part against
+  `schema/apa-part.schema.json`) and use none of it when any file fails. It SHOULD say which file
+  and which field were wrong.
+- A reader SHOULD keep the last folder that passed, and read the repository again no more than
+  once an hour unless the developer asks.
+- The folder is public. Promises P1 to P3 apply to it as they do to events: a value it lists
+  must be one the developer shipped.
+
 ## 7. Client behaviour
 
 **C1.** A client MUST NOT do network or file work on the audio thread, and MUST NOT make the
@@ -384,7 +489,8 @@ attach its own identifiers to them.
 
 A product conforms when its client meets every MUST in sections 3 to 7. A receiver conforms
 when it meets every MUST in sections 5, 6 and 8. A host conforms when it meets H4, and offers
-H1 to H3 if it claims host support.
+H1 to H3 if it claims host support. An `apa` folder conforms when every file in it passes its
+schema and meets section 6.3.
 
 A developer who says a product "follows Open Plugin Analytics" is making the promises of
 section 3 to the people who use it.

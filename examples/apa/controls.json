@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/sournd/open-plugin-analytics/main/schema/apa-part.schema.json",
+  "groups": {
+    "settings": {
+      "label": "Settings",
+      "description": "How the synth is set when it saves its state."
+    }
+  },
+  "props": {
+    "control": {
+      "label": "Control",
+      "description": "The parameter IDs control_changed carries.",
+      "type": "string",
+      "values": {
+        "cutoff": "Filter cutoff",
+        "resonance": "Filter resonance",
+        "attack": "Envelope attack",
+        "release": "Envelope release"
+      }
+    },
+    "panel": {
+      "label": "Panel",
+      "type": "string",
+      "values": {
+        "main": "Main page",
+        "sequencer": "Sequencer page",
+        "settings": "Settings"
+      }
+    },
+    "link": {
+      "label": "Link",
+      "type": "string",
+      "values": {
+        "manual": "Manual",
+        "store": "Store page",
+        "other": "Something else"
+      }
+    },
+    "oversampling": {
+      "label": "Oversampling",
+      "description": "A config_snapshot key: the oversampling factor.",
+      "type": "number",
+      "summary": "breakdown",
+      "values": {
+        "1": "Off",
+        "2": "2x",
+        "4": "4x"
+      }
+    }
+  },
+  "events": {
+    "config_snapshot": {
+      "label": "Settings snapshot",
+      "group": "settings",
+      "props": {
+        "oversampling": {}
+      }
+    }
+  }
+}

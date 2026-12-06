@@ -61,7 +61,14 @@ export function makeValidators() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const read = (name) => JSON.parse(fs.readFileSync(path.join(repoRoot, 'schema', name), 'utf8'));
 
-  return { batch: ajv.compile(read('batch.schema.json')), remote: ajv.compile(read('remote.schema.json')) };
+  ajv.addSchema(read('apa.schema.json'));
+
+  return {
+    batch: ajv.compile(read('batch.schema.json')),
+    remote: ajv.compile(read('remote.schema.json')),
+    apa: ajv.getSchema('https://raw.githubusercontent.com/sournd/open-plugin-analytics/main/schema/apa.schema.json'),
+    apaPart: ajv.compile(read('apa-part.schema.json')),
+  };
 }
 
 const description = {

@@ -37,7 +37,9 @@ A conforming product meets these constraints (spec section 3, promises P1 to P7)
 | [SPEC.md](SPEC.md) | The standard: promises, consent, wire format, and the rules for clients, receivers and hosts. |
 | [schema/batch.schema.json](schema/batch.schema.json) | JSON Schema for the request a client sends. |
 | [schema/remote.schema.json](schema/remote.schema.json) | JSON Schema for the description a remote publishes. |
-| [examples/](examples/) | Requests and a remote description that validate against the schemas. |
+| [schema/apa.schema.json](schema/apa.schema.json) | JSON Schema for `apa/apa.json`, the manifest that describes a product's events and props. |
+| [schema/apa-part.schema.json](schema/apa-part.schema.json) | JSON Schema for the optional part files the manifest lists. |
+| [examples/](examples/) | Requests, a remote description and an `apa` folder ([examples/apa](examples/apa/)) that validate against the schemas. |
 | [kit/](kit/) | Reference clients: a JUCE module, a JavaScript file for add-ons that are web pages, and installer scripts. |
 
 ## Request format
@@ -76,6 +78,16 @@ There is no other endpoint or format.
 | Consent | `opt_out`, `opt_in` |
 
 Products may also send event names of their own.
+
+## Describing your events
+
+A dashboard can count `voice_added` but cannot say what it means. A developer may publish an
+`apa` folder at the root of any public repository (the product's own, or one that holds only the
+folder) with plain JSON that labels and explains each event, each prop and each value, and says
+how a number should be summed up. It holds no code. A receiver or dashboard reads `apa/apa.json`
+and the part files it lists, checks them against the schemas, and uses the labels wherever the
+events appear. The folder only describes: events it leaves out are still accepted and shown under
+their own names. See spec section 6.3 and the worked example in [examples/apa](examples/apa/).
 
 ## Working with existing tools
 
