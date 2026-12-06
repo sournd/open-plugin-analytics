@@ -87,3 +87,43 @@ test('labels, value lists and summaries keep to their limits', () => {
   assert.equal(apa({ ...base, parts: ['apa.json'] }), false);
   assert.equal(apa({ ...base, props: { a: { label: 'A', type: 'number', summary: 'range', unit: 'ms' } } }), true);
 });
+
+test('a folder may describe only the developer, but must describe something', () => {
+  const developer = { name: 'Example Audio', accent: '#2563EB', links: { github: 'https://github.com/example-audio' } };
+
+  assert.equal(apa({ spec: '0.1', developer }), true, JSON.stringify(apa.errors, null, 2));
+  assert.equal(apa({ spec: '0.1' }), false);
+});
+
+test('pictures are png, jpeg or webp in the folder, images carry alt text, colours and links are checked', () => {
+  const base = { spec: '0.1', products: { 'example-synth': { name: 'Example Synth' } } };
+  const product = (extra) => ({ ...base, products: { 'example-synth': { name: 'Example Synth', ...extra } } });
+
+  assert.equal(apa(product({ icon: 'icon.svg' })), false);
+  assert.equal(apa(product({ icon: '../icon.png' })), false);
+  assert.equal(apa(product({ images: [{ file: 'images/a.png' }] })), false);
+  assert.equal(apa(product({ images: Array.from({ length: 7 }, (_, i) => ({ file: `images/a${i}.png`, alt: 'A' })) })), false);
+  assert.equal(apa({ ...base, developer: { name: 'X', accent: 'blue' } }), false);
+  assert.equal(apa({ ...base, developer: { name: 'X', links: { github: 'http://github.com/x' } } }), false);
+  assert.equal(apa(product({ icon: 'icon.webp', images: [{ file: 'images/main.jpg', alt: 'Main page' }] })), true);
+});
+
+test('every picture the example names is in the folder, and the icon and logo are square', () => {
+  const { manifest } = readFolder('examples/apa');
+  const files = [
+    manifest.developer.logo,
+    ...Object.values(manifest.products).flatMap((p) => [p.icon, ...(p.images ?? []).map((i) => i.file)]),
+  ].filter(Boolean);
+
+  for (const file of files) {
+    const bytes = fs.readFileSync(path.join(repoRoot, 'examples/apa', file));
+    assert.deepEqual([...bytes.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${file} is not a PNG`);
+  }
+
+  for (const file of [manifest.developer.logo, manifest.products['example-synth'].icon]) {
+    const bytes = fs.readFileSync(path.join(repoRoot, 'examples/apa', file));
+    const width = bytes.readUInt32BE(16);
+    const height = bytes.readUInt32BE(20);
+    assert.ok(width === height && width >= 128, `${file} is ${width}x${height}`);
+  }
+});
