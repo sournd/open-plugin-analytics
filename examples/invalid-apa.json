@@ -1,0 +1,16 @@
+{
+  "spec": "0.1",
+  "products": {
+    "example-synth": {
+      "name": "Example Synth"
+    }
+  },
+  "events": {
+    "Voice Added": {
+      "description": "Invalid twice over: the name breaks the event pattern, and the entry has no label."
+    }
+  },
+  "parts": [
+    "../secrets.json"
+  ]
+}

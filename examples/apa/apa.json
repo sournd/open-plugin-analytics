@@ -1,0 +1,124 @@
+{
+  "$schema": "https://raw.githubusercontent.com/sournd/open-plugin-analytics/main/schema/apa.schema.json",
+  "spec": "0.1",
+  "products": {
+    "example-synth": {
+      "name": "Example Synth",
+      "description": "A two-oscillator synth with a step sequencer, as a plugin and as a host add-on.",
+      "url": "https://example.com/synth"
+    }
+  },
+  "groups": {
+    "sound": {
+      "label": "Sound",
+      "description": "Building and changing the sound."
+    },
+    "sequencer": {
+      "label": "Sequencer",
+      "description": "Writing and playing patterns."
+    }
+  },
+  "events": {
+    "voice_added": {
+      "label": "Voice added",
+      "description": "The person added an oscillator voice to the patch.",
+      "group": "sound",
+      "since": "1.2.0",
+      "props": {
+        "waveform": {},
+        "voices": {
+          "description": "How many voices the patch has after this one."
+        }
+      }
+    },
+    "pattern_randomised": {
+      "label": "Pattern randomised",
+      "description": "The person asked for a random pattern.",
+      "group": "sequencer",
+      "props": {
+        "steps": {},
+        "kept_notes": {
+          "label": "Kept notes",
+          "description": "Whether notes the person had locked were kept."
+        }
+      }
+    },
+    "arp_toggled": {
+      "label": "Arpeggiator switched",
+      "description": "Replaced by pattern_randomised in 2.0.",
+      "group": "sequencer",
+      "deprecated": true,
+      "props": {
+        "on": {}
+      }
+    },
+    "error_shown": {
+      "label": "Error shown",
+      "description": "Our own error messages. The reasons are listed on the reason prop.",
+      "props": {
+        "reason": {
+          "values": {
+            "preset_unreadable": "A factory preset could not be read",
+            "sample_rate": "Sample rate not supported",
+            "other": "Something else"
+          }
+        }
+      }
+    }
+  },
+  "props": {
+    "waveform": {
+      "label": "Waveform",
+      "type": "string",
+      "values": {
+        "saw": "Saw",
+        "square": "Square",
+        "sine": "Sine",
+        "other": "Something else"
+      }
+    },
+    "voices": {
+      "label": "Voices",
+      "type": "number",
+      "summary": "average"
+    },
+    "steps": {
+      "label": "Steps",
+      "description": "Length of the pattern.",
+      "type": "number",
+      "unit": "steps",
+      "summary": "breakdown",
+      "values": {
+        "8": "8 steps",
+        "16": "16 steps",
+        "32": "32 steps"
+      }
+    },
+    "kept_notes": {
+      "label": "Kept notes",
+      "type": "boolean",
+      "values": {
+        "true": "Kept",
+        "false": "Replaced"
+      }
+    },
+    "on": {
+      "label": "On",
+      "type": "boolean"
+    },
+    "seconds": {
+      "label": "Seconds",
+      "type": "number",
+      "unit": "seconds",
+      "summary": "average"
+    }
+  },
+  "channels": {
+    "direct": "Direct download",
+    "store": "Our store",
+    "beta": "Beta builds"
+  },
+  "parts": [
+    "controls.json"
+  ]
+}

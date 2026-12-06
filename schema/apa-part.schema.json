@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/sournd/open-plugin-analytics/main/schema/apa-part.schema.json",
+  "title": "Open Plugin Analytics 0.1: apa folder part",
+  "description": "A part file in the apa folder, listed in the manifest's parts. See SPEC.md section 6.3.",
+  "$ref": "apa.schema.json#/$defs/part"
+}
