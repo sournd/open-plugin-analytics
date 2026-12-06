@@ -348,6 +348,58 @@ Things to know:
 Every request does reach your receiver from an IP address, as any request does. Rule R1 says the
 receiver must not store it.
 
+## Describing your events: the apa folder
+
+The clients send event names, prop keys and values; a dashboard can count them but cannot say
+what `sequence_exported` or `steps` means. Spec section 6.3 lets you say it in an `apa` folder of
+plain JSON in a public repository. The clients never read or send the folder: it sits beside your
+product, and your receiver or dashboard reads it.
+
+Describe the same strings you pass to the client:
+
+| In your code | In `apa/apa.json` |
+|---|---|
+| `analytics.track ("sequence_exported", ...)` | an entry under `events`, keyed `sequence_exported` |
+| `opa::Props().number ("steps", 16)` | an entry under `props`, keyed `steps`, `"type": "number"` |
+| `analytics.controlChanged ("cutoff")` | a label for `cutoff` in the `values` of the `control` prop |
+| `analytics.panelOpened ("sounds")` | a label for `sounds` in the `values` of the `panel` prop |
+| `analytics.linkOpened ("manual")` | a label for `manual` in the `values` of the `link` prop |
+| an `opa::Allowed` list or the JavaScript `labels` option | the same strings as `values`, with a label each |
+| `channel` in the options | a label under `channels` |
+
+```json
+{
+  "spec": "0.1",
+  "products": { "example-synth": { "name": "Example Synth" } },
+  "events": {
+    "sequence_exported": {
+      "label": "Sequence exported",
+      "description": "The person exported the step sequence as MIDI.",
+      "props": { "steps": {}, "swing": {} }
+    }
+  },
+  "props": {
+    "steps": { "label": "Steps", "type": "number", "summary": "breakdown" },
+    "swing": { "label": "Swing", "type": "boolean", "values": { "true": "On", "false": "Off" } },
+    "control": { "label": "Control", "type": "string", "values": { "cutoff": "Filter cutoff" } }
+  }
+}
+```
+
+- Start from the template repository, [sournd/apa-template](https://github.com/sournd/apa-template):
+  press **Use this template**, keep the copy public, and edit `apa/apa.json`. The folder can also
+  go at the root of your product's own repository if that is public.
+- Check it against [`schema/apa.schema.json`](../schema/apa.schema.json) (parts against
+  [`schema/apa-part.schema.json`](../schema/apa-part.schema.json)). Any JSON Schema 2020-12
+  validator will do; the full example is in [examples/apa](../examples/apa/).
+- Point your receiver at the repository. On the hosted receiver, open the project's **Settings**,
+  paste the repository address under **Event descriptions** and press **Save and read**; add
+  `/tree/<branch>` to read a branch other than the default. It reads the folder again every hour,
+  and lists any problem by file and field.
+- The folder only describes. An event it leaves out is still stored and shown under its own name,
+  so it can grow with your product. Once you have shipped an event name, keep it: rename the
+  label in the folder instead.
+
 ## What you still decide
 
 - **The consent model.** The kit defaults to `opt_in`. Whether `notice` is lawful depends on
