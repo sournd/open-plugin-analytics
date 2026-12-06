@@ -44,10 +44,11 @@
       "minimum": 1
     },
     "stores_ip": {
-      "const": false
+      "description": "True when the receiver keeps the IP address of requests (rule R1). Then the product must ask first (opt_in) and say so.",
+      "type": "boolean"
     },
     "stores_country": {
-      "description": "True when the receiver keeps the country a request came from. It never keeps the address (rule R1). Left out, it means false.",
+      "description": "True when the receiver keeps the country a request came from (rule R1). Left out, it means false.",
       "type": "boolean"
     }
   }

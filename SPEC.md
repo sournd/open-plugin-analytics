@@ -38,7 +38,8 @@ whatever else it gets right.
 
 **P1. Anonymous.** No event, in any field, carries personal data. That means no name, email,
 account or user name, machine name, IP address, hardware serial, file path, or the name of a
-project, session, track or file.
+project, session, track or file. The address a request arrives from is not part of an event; what
+a receiver may keep of it is set by rule R1, and the person is told before anything is sent.
 
 **P2. Ours, never theirs.** A text value may travel only if the developer wrote it: a factory
 preset name, a parameter ID, a fixed label, one of the developer's own error sentences. Anything
@@ -93,6 +94,8 @@ not give legal advice. A host or a store MAY require `opt_in`.
   machine. Two developers MUST NOT share either.
 - When the remote stores the country a request came from (rule R1), the notice or the question
   the person sees MUST say so.
+- When the remote stores the IP address of requests (rule R1), the client MUST use `opt_in`, and
+  the question MUST say that the IP address is kept and who may receive it.
 - When a client sends `language`, the notice or the question the person sees MUST say so.
 
 ## 5. The wire format
@@ -291,7 +294,8 @@ A receiver MUST answer `GET <remote>` with a JSON description of who is listenin
 ```
 
 A product, a host or the person can read this to see where events go and on what terms.
-`stores_ip` MUST be `false` for a conforming receiver (section 8).
+`stores_ip` says whether the receiver keeps the IP address of requests (rule R1). A receiver that
+keeps it MUST publish `true` for that remote, and a client reading `true` MUST NOT use `notice`.
 
 `stores_country` is optional, and leaving it out means `false`. A receiver that keeps the
 country a request came from (rule R1) MUST publish it as `true`.
@@ -464,13 +468,16 @@ it without being hidden or left first.
 
 ## 8. Receiver behaviour
 
-**R1.** A receiver MUST NOT store the IP address of a request with its events. Using it for a
-moment to limit request rates is allowed.
+**R1.** A receiver MUST NOT store the IP address of a request with its events, unless it
+publishes `stores_ip` as `true` for that remote (section 6.2) and the product asks first
+(`opt_in`, section 4.3). A stored address is personal data: it is kept with the events it came
+with and goes with them under R3, R4 and R5. Using the address for a moment to limit request
+rates is allowed either way.
 
 A receiver MAY also read the country from the address as the request arrives, and store that
-country with the events as a two-letter ISO 3166-1 code. It MUST then discard the address at
-once, MUST NOT store anything finer than the country, and MUST publish `stores_country` as
-`true` (section 6.2).
+country with the events as a two-letter ISO 3166-1 code. It MUST then publish `stores_country` as
+`true` (section 6.2), and, unless it keeps the address under the paragraph above, discard the
+address at once and store nothing finer than the country.
 
 **R2.** A receiver MUST reject a request that breaks section 5 with `400` or `422`, and SHOULD
 say which field was wrong.
