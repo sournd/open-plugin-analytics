@@ -102,6 +102,7 @@ analytics.controlChanged ("cutoff");                    // one for each control 
 analytics.presetLoadedFactory ("Glass Pad");
 analytics.presetLoaded (name, factoryPresetNames);      // a name the person made never travels
 analytics.errorShown (message, yourErrorReasons);       // anything not on your list becomes "other"
+analytics.linkOpened ("manual");                        // your own label for the link, never its address
 analytics.licenseActivated ("ilok", opa::Label ("pro"));
 analytics.updateOffered ("1.5.0");
 analytics.track ("sequence_exported", opa::Props().number ("steps", 16).flag ("swing", false));
@@ -183,12 +184,14 @@ tag. It is not a module, so it also works where the page is opened from `file://
     labels: {                                    // your own strings, by prop key
       panel: ['sounds', 'mixer'],
       control: ['gain', 'pan'],
-      preset: ['Glass Pad', 'Warm Keys']
+      preset: ['Glass Pad', 'Warm Keys'],
+      link: ['manual', 'store']
     }
   });
 
   analytics.panelOpened('sounds');
   analytics.presetLoaded(name);                  // on the preset list: sent. Not on it: "user", no name
+  analytics.linkOpened('manual');                // a label on the link list, never the address
 </script>
 ```
 

@@ -193,6 +193,7 @@ test('a full run: every helper, valid batches, add-on context, nothing of the pe
       control: ['gain'],
       preset: ['Glass Pad', 'Warm Keys'],
       reason: ['sample_rate_unsupported', 'network'],
+      link: ['manual', 'store'],
       provider: ['own'],
       edition: ['pro'],
       mode: ['poly'],
@@ -217,6 +218,8 @@ test('a full run: every helper, valid batches, add-on context, nothing of the pe
   client.presetLoadedUser();
   client.errorShown('sample_rate_unsupported');
   client.errorShown('Could not open C:\\Users\\bob\\take3.wav');           // theirs: becomes `other`
+  client.linkOpened('manual');
+  client.linkOpened('https://example.com/?ref=bob');                         // an address: becomes `other`
   client.perfSample(12.5, 2);
   client.perfSample(99);                                                    // inside the hour: held
   client.audioContext(48000, 512, 2);
@@ -268,6 +271,7 @@ test('a full run: every helper, valid batches, add-on context, nothing of the pe
   assert.deepEqual(of('control_changed'), [{ control: 'gain' }, { control: 'width' }, { control: 'other' }]);
   assert.deepEqual(of('preset_loaded'), [{ source: 'factory', preset: 'Glass Pad' }, { source: 'user' }, { source: 'user' }]);
   assert.deepEqual(of('error_shown'), [{ reason: 'sample_rate_unsupported' }, { reason: 'other' }]);
+  assert.deepEqual(of('link_opened'), [{ link: 'manual' }, { link: 'other' }]);
   assert.deepEqual(of('perf_sample'), [{ cpu_pct: 12.5, xruns: 2 }]);
   assert.deepEqual(of('audio_context'), [{ sample_rate: 48000, block_size: 512, channels: 2 }]);
   assert.deepEqual(of('trial_started'), [{ days: 14 }]);

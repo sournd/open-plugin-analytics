@@ -187,6 +187,7 @@ mean this, and it MUST carry the listed props. Props marked optional MAY be left
 | `control_changed` | The person moved a control by hand. Automation and preset recalls do not count. | `control` |
 | `preset_loaded` | A preset loaded successfully. | `source` (`factory` or `user`), and `preset` only when `source` is `factory` |
 | `error_shown` | The product showed the person an error. | `reason` (one of the developer's own fixed strings, or `other`) |
+| `link_opened` | The person opened a link the product shows, such as its manual, store page or community. | `link` (one of the developer's own fixed labels, such as `manual` or `store`, or `other`) |
 | `config_snapshot` | How the product is set right now. At most once an hour. | the developer's own keys |
 | `audio_context` | The audio setup changed. | `sample_rate`, `block_size`, `channels` |
 | `opt_out` | The person turned analytics off. The last event. | none |
@@ -255,6 +256,9 @@ A series is only useful if it stays comparable across releases.
 - **Purchases, accounts and licence records.** These live on the developer's own servers or with
   their licensing provider. They are not events, and rule R6 forbids joining them to an
   Install ID without separate consent.
+- **Addresses.** A link is named by the developer's own label, never by its address. An address
+  can carry a campaign code, a person's name or an account, and one the person typed or pasted is
+  theirs (promise P1). `link_opened` carries the label alone.
 
 ## 6. The remote
 
