@@ -301,22 +301,27 @@ country a request came from (rule R1) MUST publish it as `true`.
 Events and props are named by the developer, so a dashboard can show `voice_added` but cannot
 say what it means. A developer MAY publish a folder named `apa` that says, in plain JSON, what
 their product's events and props are, so that a receiver or a dashboard can label them and
-explain them to whoever reads the figures.
+explain them to whoever reads the figures. The same folder MAY say who the developer is and
+carry a product's icon and pictures, so a receiver can show them beside the figures and on any
+public page it offers.
 
 **Where it lives.** The folder sits at the root of a public repository whose files can be read
 over HTTPS without signing in. It does not have to be the product's own repository: a
 developer MAY keep a public repository that holds only this folder, and one folder MAY describe
 several products. How a receiver is pointed at the repository is up to the receiver.
 
-**What is in it.** Only JSON, and no code of any kind:
+**What is in it.** JSON and pictures, and no code of any kind:
 
 | File | Required | Contents |
 |---|---|---|
-| `apa/apa.json` | yes | The manifest: the spec version, the products described, and any of the sections below. |
+| `apa/apa.json` | yes | The manifest: the spec version, the products or the developer described, and any of the sections below. |
 | `apa/<name>.json` | no | A part: more `groups`, `events`, `props` or `channels`, listed in the manifest's `parts`. |
+| `apa/<name>.png`, `.jpg`, `.jpeg` or `.webp`, also under `apa/images/` | no | A picture the manifest names: a product's `icon` or `images`, or the developer's `logo`. |
 
-A part's name matches `^[a-z0-9][a-z0-9_-]{0,63}\.json$`. A reader fetches the manifest, then
-each part it lists, and nothing else, so the folder can be read without listing a directory.
+A part's name matches `^[a-z0-9][a-z0-9_-]{0,63}\.json$`, and a picture's path within the folder
+matches `^(images/)?[a-z0-9][a-z0-9_-]{0,63}\.(png|jpg|jpeg|webp)$`. A reader fetches the
+manifest, then each part and each picture it names, and nothing else, so the folder can be read
+without listing a directory.
 
 **The manifest.**
 
@@ -327,8 +332,18 @@ each part it lists, and nothing else, so the folder can be read without listing 
     "example-synth": {
       "name": "Example Synth",
       "description": "A two-oscillator synth with a step sequencer.",
-      "url": "https://example.com/synth"
+      "url": "https://example.com/synth",
+      "icon": "icon.png",
+      "images": [{ "file": "images/main.png", "alt": "The main page, with the sequencer open." }]
     }
+  },
+  "developer": {
+    "name": "Example Audio",
+    "about": "Small instruments with big sequencers.",
+    "url": "https://example.com",
+    "logo": "logo.png",
+    "accent": "#2563EB",
+    "links": { "github": "https://github.com/example-audio", "youtube": "https://youtube.com/@example-audio" }
   },
   "groups": {
     "sound": { "label": "Sound", "description": "Building and changing the sound." }
@@ -357,7 +372,8 @@ each part it lists, and nothing else, so the folder can be read without listing 
 | Field | Required | Rules |
 |---|---|---|
 | `spec` | yes | The spec version the folder follows, `major.minor`. |
-| `products` | yes | One entry for each `product` slug the folder describes (section 5.2), with `name` (required), `description` and `url` (HTTPS). |
+| `products` | yes, unless `developer` is there | One entry for each `product` slug the folder describes (section 5.2), with `name` (required), `description`, `url` (HTTPS), `icon` (a picture) and `images` (at most 6, each with `file`, `alt` (required) and `caption`). |
+| `developer` | no | Who makes the products: `name` (required), `about` (at most 280 characters), `url` (HTTPS), `logo` (a picture), `accent` (a colour, `#RRGGBB`) and `links` (at most 20 HTTPS addresses, keyed by a slug such as `github`, `youtube`, `instagram`, `x`, `bluesky`, `discord`, `soundcloud` or `bandcamp`). A folder that holds only `developer` describes a developer and no products. |
 | `groups` | no | Sections a dashboard can sort events into. Each has `label` (required) and `description`. |
 | `events` | no | One entry for each event name. Each has `label` (required), `description`, `group` (a key of `groups`), `props`, `since` (the product version that first sent it) and `deprecated` (`true` once the product no longer sends it). |
 | `props` | no | One entry for each prop key, shared by every event that carries it. Each has `label` (required), `description`, `type` (`string`, `number` or `boolean`), `unit`, `values` and `summary`. |
@@ -380,6 +396,18 @@ of `panel_opened`, the labels of `link_opened`, the reasons of `error_shown`, or
 `config_snapshot`. It MUST NOT give a reserved event or prop a different meaning; a reader MAY
 keep its own label for them.
 
+**Pictures.** PNG, JPEG or WebP, judged by their bytes and not their names; never SVG, never
+animated. An `icon` or a `logo` is square, at least 128 by 128 pixels and at most 256 KB. Each
+of a product's `images` is at most 2 MB and 4,096 pixels on its longer side; its `alt` (at most
+125 characters) says what it shows and its `caption` (at most 140) MAY say more. Pictures are
+public like the rest of the folder: a screenshot shows the product, never a person's own
+project, files, names or account (promise P1).
+
+A reader MUST check each picture's type from its bytes, SHOULD draw it again (which drops any
+hidden data) and serve its own copy, so that people looking at it never load it from the
+repository. A picture that fails is left out and reported; it does not stop the rest of the
+folder from being used.
+
 **Limits.** The manifest and each part are at most 256 KB of UTF-8. Across the folder: at most
 1,000 events, 2,000 props, 100 groups and 500 values for one prop. Labels are at most 64
 characters and descriptions at most 500, as plain text. A key defined in two files is an error,
@@ -391,9 +419,11 @@ and an event's `group` MUST be a group defined somewhere in the folder.
   because the folder does not describe it, and an event or value the folder leaves out is shown
   under its own name.
 - A reader MUST treat every string in the folder as plain text: never as markup, never as a
-  link other than a product's `url`, never as something to run.
+  link other than a product's or the developer's `url` and the developer's `links`, never as
+  something to run.
 - A reader MUST validate the folder against `schema/apa.schema.json` (and each part against
-  `schema/apa-part.schema.json`) and use none of it when any file fails. It SHOULD say which file
+  `schema/apa-part.schema.json`) and use none of it when any JSON file fails (pictures follow
+  their own rule above). It SHOULD say which file
   and which field were wrong.
 - A reader SHOULD keep the last folder that passed, and read the repository again no more than
   once an hour unless the developer asks.

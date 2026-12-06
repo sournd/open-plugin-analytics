@@ -86,10 +86,17 @@ A dashboard can count `voice_added` but cannot say what it means. A developer ma
 that holds only the folder, with plain JSON that labels and explains each event, each prop and
 each value, and says how a number should be summed up. It holds no code.
 
+The same folder can say who the developer is (name, about, website, logo, accent colour and
+links) and carry each product's icon and up to six screenshots, so a receiver can show them in
+its dashboards and on public pages. A folder can hold only the developer, to describe a team.
+
 ```
 apa/
-  apa.json        the manifest: spec, products, groups, events, props, channels, parts
+  apa.json        the manifest: spec, products, developer, groups, events, props, channels, parts
   controls.json   optional parts the manifest lists, at most 20, each 256 KB at most
+  icon.png        pictures the manifest names: PNG, JPEG or WebP, never SVG
+  logo.png        (icon and logo square, 256 KB at most; screenshots 2 MB at most)
+  images/main.png
 ```
 
 - **Schemas.** [schema/apa.schema.json](schema/apa.schema.json) for the manifest and
@@ -101,7 +108,8 @@ apa/
   the parts it lists, checks every file against the schemas, keeps the last folder that passed,
   and uses the labels wherever the events appear. On the hosted receiver at
   [audiopluginanalytics.com](https://audiopluginanalytics.com), paste the repository address on
-  the project's Settings page under **Event descriptions**.
+  the project's Settings page under **Event descriptions**, and on the team page for a folder
+  that describes the developer.
 - **It only describes.** Events it leaves out are still accepted and shown under their own names.
   It may label the values you chose for reserved events (control IDs, panels, link labels, error
   reasons, `config_snapshot` keys) but never change what a reserved event means.

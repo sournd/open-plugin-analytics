@@ -396,6 +396,10 @@ Describe the same strings you pass to the client:
   paste the repository address under **Event descriptions** and press **Save and read**; add
   `/tree/<branch>` to read a branch other than the default. It reads the folder again every hour,
   and lists any problem by file and field.
+- The folder can also carry your product's `icon` and up to six `images` (screenshots with alt
+  text), and a `developer` section (name, about, website, logo, accent colour, links) for your
+  team's public page. Pictures are PNG, JPEG or WebP, never SVG; screenshots show the product,
+  never a person's own project or files.
 - The folder only describes. An event it leaves out is still stored and shown under its own name,
   so it can grow with your product. Once you have shipped an event name, keep it: rename the
   label in the folder instead.

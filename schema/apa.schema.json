@@ -2,11 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/sournd/open-plugin-analytics/main/schema/apa.schema.json",
   "title": "Open Plugin Analytics 0.1: apa folder manifest",
-  "description": "apa/apa.json: what a product's events and props mean, for dashboards. See SPEC.md section 6.3.",
+  "description": "apa/apa.json: what a product's events and props mean, who makes it, and its pictures, for dashboards and public pages. See SPEC.md section 6.3.",
   "type": "object",
   "required": [
-    "spec",
-    "products"
+    "spec"
   ],
   "additionalProperties": false,
   "properties": {
@@ -28,6 +27,9 @@
       "additionalProperties": {
         "$ref": "#/$defs/product"
       }
+    },
+    "developer": {
+      "$ref": "#/$defs/developer"
     },
     "groups": {
       "$ref": "#/$defs/groups"
@@ -263,9 +265,36 @@
           "$ref": "#/$defs/description"
         },
         "url": {
-          "type": "string",
-          "maxLength": 2048,
-          "pattern": "^https://[^\\s]+$"
+          "$ref": "#/$defs/https_url"
+        },
+        "icon": {
+          "$ref": "#/$defs/picture"
+        },
+        "images": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "file",
+              "alt"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "$ref": "#/$defs/picture"
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 125
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 140
+              }
+            }
+          }
         }
       }
     },
@@ -290,6 +319,64 @@
           "$ref": "#/$defs/channels"
         }
       }
+    },
+    "picture": {
+      "type": "string",
+      "pattern": "^(images/)?[a-z0-9][a-z0-9_-]{0,63}\\.(png|jpg|jpeg|webp)$"
+    },
+    "https_url": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^https://[^\\s]+$"
+    },
+    "developer": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/label"
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "logo": {
+          "$ref": "#/$defs/picture"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "links": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/https_url"
+          }
+        }
+      }
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "products"
+      ]
+    },
+    {
+      "required": [
+        "developer"
+      ]
+    }
+  ]
 }
