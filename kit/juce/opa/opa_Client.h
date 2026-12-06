@@ -174,6 +174,13 @@ public:
         errorShown (reasons.pick (reason, Label::other()));
     }
 
+    /** The person opened a link the product shows. Name it by your own label, such as `manual` or `store`,
+        never by its address (SPEC.md 5.8). */
+    void linkOpened (const Label& link)
+    {
+        core->record ("link_opened", Props().text ("link", link));
+    }
+
     /** How the product is set right now, in your own keys. At most one an hour, up to 120 keys. */
     void configSnapshot (const Props& settings)
     {

@@ -114,6 +114,7 @@ int basic (const juce::File& root, const opa::Remote& where)
     client.presetLoaded ("My Song 7 final FINAL", factoryPresets);                     // theirs: no name travels
     client.errorShown ("sample_rate_unsupported", errorReasons);
     client.errorShown ("Could not open /Users/bob/Music/take3.wav", errorReasons);     // theirs: becomes `other`
+    client.linkOpened ("manual");
 
     client.perfSample (12.5, 2);
     client.perfSample (99.0);                        // inside the hour: held

@@ -1413,6 +1413,12 @@
         record('error_shown', { reason: textFor('reason', reason) }, '', 0, true);
       },
 
+      /** The person opened a link the product shows. Sends the label when it is on the `link` list, and
+          'other' when it is not. Pass your own label, such as 'manual' or 'store', never the address. */
+      linkOpened: function (link) {
+        record('link_opened', { link: textFor('link', link) }, '', 0, true);
+      },
+
       /** How the product is set right now, in your own keys. At most one an hour, up to 120 keys. */
       configSnapshot: function (settings) {
         record('config_snapshot', settings, 'all', 3600, false);

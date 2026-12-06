@@ -149,6 +149,7 @@ test('a full run: every helper, valid batches, own thread, nothing of the person
     { source: 'factory', preset: 'Glass Pad' }, { source: 'factory', preset: 'Warm Keys' }, { source: 'user' },
   ]);
   assert.deepEqual(events.filter((e) => e.event === 'error_shown').map((e) => e.props.reason), ['sample_rate_unsupported', 'other']);
+  assert.deepEqual(events.filter((e) => e.event === 'link_opened').map((e) => e.props), [{ link: 'manual' }]);
 
   assert.equal(count('perf_sample'), 1, 'perf_sample is held to one an hour');
   assert.deepEqual(one('perf_sample').props, { cpu_pct: 12.5, xruns: 2 });
