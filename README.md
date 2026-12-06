@@ -82,12 +82,32 @@ Products may also send event names of their own.
 ## Describing your events
 
 A dashboard can count `voice_added` but cannot say what it means. A developer may publish an
-`apa` folder at the root of any public repository (the product's own, or one that holds only the
-folder) with plain JSON that labels and explains each event, each prop and each value, and says
-how a number should be summed up. It holds no code. A receiver or dashboard reads `apa/apa.json`
-and the part files it lists, checks them against the schemas, and uses the labels wherever the
-events appear. The folder only describes: events it leaves out are still accepted and shown under
-their own names. See spec section 6.3 and the worked example in [examples/apa](examples/apa/).
+`apa` folder (spec section 6.3) at the root of any public repository, the product's own or one
+that holds only the folder, with plain JSON that labels and explains each event, each prop and
+each value, and says how a number should be summed up. It holds no code.
+
+```
+apa/
+  apa.json        the manifest: spec, products, groups, events, props, channels, parts
+  controls.json   optional parts the manifest lists, at most 20, each 256 KB at most
+```
+
+- **Schemas.** [schema/apa.schema.json](schema/apa.schema.json) for the manifest and
+  [schema/apa-part.schema.json](schema/apa-part.schema.json) for each part. The worked example is
+  [examples/apa](examples/apa/).
+- **Template.** [sournd/apa-template](https://github.com/sournd/apa-template) is a GitHub
+  template repository with a minimal folder: press **Use this template** and keep the copy public.
+- **Pointing a receiver at it.** How is up to the receiver. A receiver reads `apa/apa.json` and
+  the parts it lists, checks every file against the schemas, keeps the last folder that passed,
+  and uses the labels wherever the events appear. On the hosted receiver at
+  [audiopluginanalytics.com](https://audiopluginanalytics.com), paste the repository address on
+  the project's Settings page under **Event descriptions**.
+- **It only describes.** Events it leaves out are still accepted and shown under their own names.
+  It may label the values you chose for reserved events (control IDs, panels, link labels, error
+  reasons, `config_snapshot` keys) but never change what a reserved event means.
+
+The kit's notes on writing one for your own events are in
+[kit/README.md](kit/README.md#describing-your-events-the-apa-folder).
 
 ## Working with existing tools
 
@@ -126,7 +146,8 @@ The reference clients in [kit/](kit/README.md) are at version 0.1.0: a JUCE modu
 JavaScript file and two installer scripts, plus a local catcher that validates every batch
 against the schema. By default they send to the hosted receiver at
 [audiopluginanalytics.com](https://audiopluginanalytics.com); pointing them at your own remote
-is a one-line change. A reference receiver is planned.
+is a one-line change. A reference receiver is planned. To give your own events labels and descriptions on a
+dashboard, add an `apa` folder (see [Describing your events](#describing-your-events)).
 
 ## Maintainer
 
