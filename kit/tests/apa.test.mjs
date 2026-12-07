@@ -127,3 +127,22 @@ test('every picture the example names is in the folder, and the icon and logo ar
     assert.ok(width === height && width >= 128, `${file} is ${width}x${height}`);
   }
 });
+
+test('a hotspot can name an event, narrowed to one prop value only with both', () => {
+  const base = { spec: '0.1', products: { 'example-synth': { name: 'Example Synth' } } };
+  const spot = (extra) => ({ ...base, products: { 'example-synth': { name: 'Example Synth', images: [{ file: 'images/main.png', alt: 'Main', hotspots: [{ x: 0.1, y: 0.1, w: 0.1, h: 0.1, ...extra }] }] } } });
+
+  assert.equal(apa(spot({ event: 'view_changed' })), true, JSON.stringify(apa.errors));
+  assert.equal(apa(spot({ event: 'view_changed', prop: 'view', value: 'simple' })), true, JSON.stringify(apa.errors));
+  assert.equal(apa(spot({ event: 'scope_toggled', prop: 'on', value: 1 })), true, JSON.stringify(apa.errors));
+  assert.equal(apa(spot({ event: 'view_changed', prop: 'view' })), false);
+  assert.equal(apa(spot({ control: 'cutoff', prop: 'view', value: 'x' })), false);
+  assert.equal(apa(spot({ event: 'View Changed' })), false);
+  assert.equal(apa(spot({ event: 'view_changed', control: 'cutoff' })), false);
+});
+
+test('a control hotspot may end in a star, to match an open-ended family of controls', () => {
+  const m = { spec: '0.1', products: { 'example-synth': { name: 'Example Synth', images: [{ file: 'images/main.png', alt: 'Main', hotspots: [{ control: 'Macro: *', x: 0.1, y: 0.1, w: 0.1, h: 0.1 }] }] } } };
+
+  assert.equal(apa(m), true, JSON.stringify(apa.errors));
+});
