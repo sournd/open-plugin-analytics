@@ -319,7 +319,7 @@ several products. How a receiver is pointed at the repository is up to the recei
 | File | Required | Contents |
 |---|---|---|
 | `apa/apa.json` | yes | The manifest: the spec version, the products or the developer described, and any of the sections below. |
-| `apa/<name>.json` | no | A part: more `groups`, `events`, `props` or `channels`, listed in the manifest's `parts`. |
+| `apa/<name>.json` | no | A part: more `groups`, `events`, `props` or `channels`, listed in the manifest's `parts` or in one product's `parts`. |
 | `apa/<name>.png`, `.jpg`, `.jpeg` or `.webp`, also under `apa/images/` | no | A picture the manifest names: a product's `icon` or `images`, or the developer's `logo`. |
 
 A part's name matches `^[a-z0-9][a-z0-9_-]{0,63}\.json$`, and a picture's path within the folder
@@ -376,13 +376,13 @@ without listing a directory.
 | Field | Required | Rules |
 |---|---|---|
 | `spec` | yes | The spec version the folder follows, `major.minor`. |
-| `products` | yes, unless `developer` is there | One entry for each `product` slug the folder describes (section 5.2), with `name` (required), `description`, `url` (HTTPS), `icon` (a picture) and `images` (at most 6, each with `file`, `alt` (required), `caption` and `hotspots`). |
+| `products` | yes, unless `developer` is there | One entry for each `product` slug the folder describes (section 5.2), with `name` (required), `description`, `url` (HTTPS), `icon` (a picture), `images` (at most 6, each with `file`, `alt` (required), `caption` and `hotspots`) and `parts` (part files that describe this product only). |
 | `developer` | no | Who makes the products: `name` (required), `about` (at most 280 characters), `url` (HTTPS), `logo` (a picture), `accent` (a colour, `#RRGGBB`) and `links` (at most 20 HTTPS addresses, keyed by a slug such as `github`, `youtube`, `instagram`, `x`, `bluesky`, `discord`, `soundcloud` or `bandcamp`). A folder that holds only `developer` describes a developer and no products. |
 | `groups` | no | Sections a dashboard can sort events into. Each has `label` (required) and `description`. |
 | `events` | no | One entry for each event name. Each has `label` (required), `description`, `group` (a key of `groups`), `props`, `since` (the product version that first sent it) and `deprecated` (`true` once the product no longer sends it). |
-| `props` | no | One entry for each prop key, shared by every event that carries it. Each has `label` (required), `description`, `type` (`string`, `number` or `boolean`), `unit`, `values` and `summary`. |
+| `props` | no | One entry for each prop key, shared by every event that carries it. Each has `label` (required), `description`, `type` (`string`, `number` or `boolean`), `unit`, `values`, `summary` and `control`. |
 | `channels` | no | A label for each `channel` slug the products use. |
-| `parts` | no | The part files to read, at most 20. |
+| `parts` | no | The part files that describe every product in the folder. At most 20 parts across the folder, counting each product's `parts`. |
 
 An event's `props` is an object whose keys are the prop keys that event carries. Each value is
 a prop entry with every field optional, laid over the shared entry of the same key in `props`:
@@ -393,6 +393,20 @@ sent (`"true"` and `"false"` for booleans, and numbers written as in the batch).
 `summary` says how a dashboard should sum it up: `breakdown` (a count for each value, the
 default for strings and booleans), `sum`, `average` or `range` (the default for numbers).
 `unit` is a short label such as `seconds`, `ms`, `percent`, `hz` or `db`.
+
+A prop that holds the setting of a control, such as a key of `config_snapshot`, MAY name that
+control with `control`: its `control` ID as `control_changed` sends it (at most 64 characters).
+A dashboard can then show where people leave a control as well as how they move it, even when
+the snapshot uses a shorter key, as in `{ "sub_g": { "label": "Sub gain", "control": "sub_gain" } }`.
+A prop whose key is the control ID itself needs no `control`.
+
+**One folder, several products.** Groups, events, props and channels in the manifest and in the
+manifest's `parts` describe every product in the folder. A part listed in a product's `parts`
+describes that product only, so two products that send the same event name with different
+meanings can share one folder. A reader describing one product reads the manifest, the
+manifest's parts and that product's parts together, and the rules below (a key defined twice,
+the group an event names) apply to that set. The same part MUST NOT be listed twice anywhere in
+the manifest.
 
 **Reserved events and props.** An entry MAY describe a reserved event (section 5.5) or its
 props, to label values the developer chose: the `control` IDs of `control_changed`, the panels
