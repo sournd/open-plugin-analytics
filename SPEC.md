@@ -413,7 +413,7 @@ whoever reads the figures click a knob to see that knob's figures. Each hotspot 
 and `y` (its top-left corner) and `w` and `h` (its size), each a fraction of the picture's width
 or height from 0 to 1, so the box fits the picture at any size. `shape` is `rect` (the default)
 or `ellipse` (the ellipse inside the box, for a knob). It names what it is with exactly one of
-`control` (a `control` ID of `control_changed`), `panel` (a panel of `panel_opened`), `link`
+`control` (a `control` ID of `control_changed`, or, for a product whose control IDs are open-ended, a prefix ending in `*` that matches every ID it starts, such as `Macro: *`), `panel` (a panel of `panel_opened`), `link`
 (a label of `link_opened`) or `event` (any event name the product sends, for a switch or key that
 is not a parameter; with `prop` and `value` together it counts only the events where that prop
 was sent with that value, such as `view_mode_changed` with `mode` `simple`), and MAY carry its own
