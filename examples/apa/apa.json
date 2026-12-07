@@ -11,7 +11,32 @@
         {
           "file": "images/main.png",
           "alt": "The main page: the oscillators above, the 16-step sequencer below.",
-          "caption": "Version 2.0"
+          "caption": "Version 2.0",
+          "hotspots": [
+            {
+              "control": "filter_cutoff",
+              "shape": "ellipse",
+              "x": 0.42,
+              "y": 0.18,
+              "w": 0.08,
+              "h": 0.12
+            },
+            {
+              "control": "filter_resonance",
+              "shape": "ellipse",
+              "x": 0.52,
+              "y": 0.18,
+              "w": 0.08,
+              "h": 0.12
+            },
+            {
+              "panel": "sequencer",
+              "x": 0.04,
+              "y": 0.62,
+              "w": 0.92,
+              "h": 0.32
+            }
+          ]
         }
       ]
     }

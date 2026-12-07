@@ -211,8 +211,8 @@ test('a full run: every helper, valid batches, add-on context, nothing of the pe
 
   for (let i = 0; i < 50; i++) { client.controlChanged('gain'); }           // a burst: one travels
 
-  client.controlChanged(OPA.own('width'));                                  // stated to be the developer's own
-  client.controlChanged('Track 3: Bob vocal');                              // theirs: becomes `other`
+  client.controlChanged(OPA.own('width'), 0.75);                            // stated to be the developer's own, with a value
+  client.controlChanged('Track 3: Bob vocal', NaN);                         // theirs: becomes `other`; NaN is left out
   client.presetLoaded('Glass Pad');
   client.presetLoaded('My Song 7 final FINAL');                             // theirs: no name travels
   client.presetLoadedUser();
@@ -268,7 +268,7 @@ test('a full run: every helper, valid batches, add-on context, nothing of the pe
   const of = (name) => events.filter((e) => e.event === name).map((e) => e.props);
 
   assert.deepEqual(fetch.names().slice(0, 2), ['first_run', 'launched']);
-  assert.deepEqual(of('control_changed'), [{ control: 'gain' }, { control: 'width' }, { control: 'other' }]);
+  assert.deepEqual(of('control_changed'), [{ control: 'gain' }, { control: 'width', value: 0.75 }, { control: 'other' }]);
   assert.deepEqual(of('preset_loaded'), [{ source: 'factory', preset: 'Glass Pad' }, { source: 'user' }, { source: 'user' }]);
   assert.deepEqual(of('error_shown'), [{ reason: 'sample_rate_unsupported' }, { reason: 'other' }]);
   assert.deepEqual(of('link_opened'), [{ link: 'manual' }, { link: 'other' }]);

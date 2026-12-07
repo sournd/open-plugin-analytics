@@ -143,6 +143,7 @@ test('a full run: every helper, valid batches, own thread, nothing of the person
 
   // Rule C5: fifty changes of one control, from two clients, are one event. A second control is its own.
   assert.deepEqual(events.filter((e) => e.event === 'control_changed').map((e) => e.props.control), ['cutoff', 'resonance']);
+  assert.deepEqual(events.filter((e) => e.event === 'control_changed').map((e) => e.props.value), [undefined, 0.5], 'a value travels only when given');
 
   // Promise P2: a factory name travels, the person's own does not.
   assert.deepEqual(events.filter((e) => e.event === 'preset_loaded').map((e) => e.props), [

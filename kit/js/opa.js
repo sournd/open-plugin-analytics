@@ -1388,10 +1388,14 @@
         }
       },
 
-      /** The person moved a control by hand. Not automation, not a preset recall. One for each control a minute. */
-      controlChanged: function (control) {
+      /** The person moved a control by hand. Not automation, not a preset recall. One for each control a minute.
+          `value`, when you pass it, is where the person left the control, in its own units: a switch as 0 or 1,
+          a choice as its position. Anything that is not a finite number is left out. */
+      controlChanged: function (control, value) {
         var name = textFor('control', control);
-        record('control_changed', { control: name }, name, 60, true);
+        var props = { control: name };
+        if (typeof value === 'number' && isFinite(value)) { props.value = value; }
+        record('control_changed', props, name, 60, true);
       },
 
       /** A preset loaded, and the load succeeded (rule C6). A name on the `preset` list is a factory

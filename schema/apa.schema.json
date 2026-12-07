@@ -292,6 +292,83 @@
               "caption": {
                 "type": "string",
                 "maxLength": 140
+              },
+              "hotspots": {
+                "type": "array",
+                "maxItems": 200,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "oneOf": [
+                    {
+                      "required": [
+                        "control"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "panel"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "link"
+                      ]
+                    }
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "w": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    },
+                    "h": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1
+                    },
+                    "shape": {
+                      "enum": [
+                        "rect",
+                        "ellipse"
+                      ]
+                    },
+                    "control": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "panel": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "link": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "$ref": "#/$defs/label"
+                    }
+                  }
+                }
               }
             }
           }
