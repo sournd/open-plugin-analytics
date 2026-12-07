@@ -376,7 +376,7 @@ without listing a directory.
 | Field | Required | Rules |
 |---|---|---|
 | `spec` | yes | The spec version the folder follows, `major.minor`. |
-| `products` | yes, unless `developer` is there | One entry for each `product` slug the folder describes (section 5.2), with `name` (required), `description`, `url` (HTTPS), `icon` (a picture) and `images` (at most 6, each with `file`, `alt` (required) and `caption`). |
+| `products` | yes, unless `developer` is there | One entry for each `product` slug the folder describes (section 5.2), with `name` (required), `description`, `url` (HTTPS), `icon` (a picture) and `images` (at most 6, each with `file`, `alt` (required), `caption` and `hotspots`). |
 | `developer` | no | Who makes the products: `name` (required), `about` (at most 280 characters), `url` (HTTPS), `logo` (a picture), `accent` (a colour, `#RRGGBB`) and `links` (at most 20 HTTPS addresses, keyed by a slug such as `github`, `youtube`, `instagram`, `x`, `bluesky`, `discord`, `soundcloud` or `bandcamp`). A folder that holds only `developer` describes a developer and no products. |
 | `groups` | no | Sections a dashboard can sort events into. Each has `label` (required) and `description`. |
 | `events` | no | One entry for each event name. Each has `label` (required), `description`, `group` (a key of `groups`), `props`, `since` (the product version that first sent it) and `deprecated` (`true` once the product no longer sends it). |
@@ -406,6 +406,28 @@ of a product's `images` is at most 2 MB and 4,096 pixels on its longer side; its
 125 characters) says what it shows and its `caption` (at most 140) MAY say more. Pictures are
 public like the rest of the folder: a screenshot shows the product, never a person's own
 project, files, names or account (promise P1).
+
+**Hotspots.** A product's picture MAY carry `hotspots`: the parts of the product a person can
+touch, drawn over the picture, so a dashboard can show the product as people see it and let
+whoever reads the figures click a knob to see that knob's figures. Each hotspot is a box: `x`
+and `y` (its top-left corner) and `w` and `h` (its size), each a fraction of the picture's width
+or height from 0 to 1, so the box fits the picture at any size. `shape` is `rect` (the default)
+or `ellipse` (the ellipse inside the box, for a knob). It names what it is with exactly one of
+`control` (a `control` ID of `control_changed`), `panel` (a panel of `panel_opened`) or `link`
+(a label of `link_opened`), and MAY carry its own `label`. At most 200 on one picture. Hotspots
+are data, not code: a reader draws them itself and clips any part of a box that leaves the
+picture.
+
+```json
+"images": [{
+  "file": "images/main.png",
+  "alt": "The main page, with the sequencer open.",
+  "hotspots": [
+    { "control": "filter_cutoff", "shape": "ellipse", "x": 0.42, "y": 0.18, "w": 0.08, "h": 0.12 },
+    { "panel": "sequencer", "x": 0.04, "y": 0.62, "w": 0.92, "h": 0.32 }
+  ]
+}]
+```
 
 A reader MUST check each picture's type from its bytes, SHOULD draw it again (which drops any
 hidden data) and serve its own copy, so that people looking at it never load it from the
