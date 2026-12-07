@@ -98,7 +98,7 @@ treated as denied, and so is a `denied` from a host that offers one switch for e
 ```cpp
 analytics.opened();
 analytics.panelOpened ("sounds");
-analytics.controlChanged ("cutoff");                    // one for each control a minute
+analytics.controlChanged ("cutoff", 1200.0);            // one for each control a minute, with where it was left
 analytics.presetLoadedFactory ("Glass Pad");
 analytics.presetLoaded (name, factoryPresetNames);      // a name the person made never travels
 analytics.errorShown (message, yourErrorReasons);       // anything not on your list becomes "other"
@@ -361,7 +361,7 @@ Describe the same strings you pass to the client:
 |---|---|
 | `analytics.track ("sequence_exported", ...)` | an entry under `events`, keyed `sequence_exported` |
 | `opa::Props().number ("steps", 16)` | an entry under `props`, keyed `steps`, `"type": "number"` |
-| `analytics.controlChanged ("cutoff")` | a label for `cutoff` in the `values` of the `control` prop |
+| `analytics.controlChanged ("cutoff", 1200.0)` | a label for `cutoff` in the `values` of the `control` prop |
 | `analytics.panelOpened ("sounds")` | a label for `sounds` in the `values` of the `panel` prop |
 | `analytics.linkOpened ("manual")` | a label for `manual` in the `values` of the `link` prop |
 | an `opa::Allowed` list or the JavaScript `labels` option | the same strings as `values`, with a label each |

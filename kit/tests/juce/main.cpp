@@ -107,7 +107,7 @@ int basic (const juce::File& root, const opa::Remote& where)
         client.controlChanged ("cutoff");            // a burst: one travels
 
     second.controlChanged ("cutoff");                // the same key from the other instance: still one
-    client.controlChanged ("resonance");
+    client.controlChanged ("resonance", 0.5);         // with where it was left
 
     client.presetLoadedFactory ("Glass Pad");
     client.presetLoaded ("Warm Keys", factoryPresets);

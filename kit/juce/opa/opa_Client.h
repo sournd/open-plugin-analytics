@@ -19,7 +19,7 @@ namespace opa
         opa::Client analytics { "example-synth", opa::hosted ("your-project-key"), options };
 
         analytics.presetLoadedFactory ("Glass Pad");
-        analytics.controlChanged ("cutoff");
+        analytics.controlChanged ("cutoff", 1200.0);
 
     Make one wherever it suits you: one in each plugin instance is fine. Every Client in a process that names
     the same product shares one queue and one sending thread, and `launched` is still sent once.
@@ -140,6 +140,13 @@ public:
     void controlChanged (const Label& control)
     {
         core->record ("control_changed", Props().text ("control", control), Throttle::perMinute (control));
+    }
+
+    /** The same, with where the person left the control, in its own units: a switch as 0 or 1, a choice as its
+        position. Within the minute the first move travels, with its value. */
+    void controlChanged (const Label& control, double value)
+    {
+        core->record ("control_changed", Props().text ("control", control).number ("value", value), Throttle::perMinute (control));
     }
 
     /** A factory preset loaded, and the load succeeded (rule C6). */

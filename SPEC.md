@@ -188,7 +188,7 @@ mean this, and it MUST carry the listed props. Props marked optional MAY be left
 | `closed` | The product's window closed. | `seconds` |
 | `panel_opened` | A named panel or page opened. | `panel` |
 | `panel_closed` | The same panel closed. | `panel`, `seconds` |
-| `control_changed` | The person moved a control by hand. Automation and preset recalls do not count. | `control` |
+| `control_changed` | The person moved a control by hand. Automation and preset recalls do not count. | `control`, and optionally `value` (a number: where the person left the control, in its own units; a switch as 0 or 1, a choice as its position) |
 | `preset_loaded` | A preset loaded successfully. | `source` (`factory` or `user`), and `preset` only when `source` is `factory` |
 | `error_shown` | The product showed the person an error. | `reason` (one of the developer's own fixed strings, or `other`) |
 | `link_opened` | The person opened a link the product shows, such as its manual, store page or community. | `link` (one of the developer's own fixed labels, such as `manual` or `store`, or `other`) |
