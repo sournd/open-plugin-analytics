@@ -146,3 +146,23 @@ test('a control hotspot may end in a star, to match an open-ended family of cont
 
   assert.equal(apa(m), true, JSON.stringify(apa.errors));
 });
+
+test('a product may list parts that describe it alone, and a part is never listed twice', () => {
+  const m = (parts, top) => ({ spec: '0.1', products: { 'example-synth': { name: 'Example Synth', parts }, 'example-fx': { name: 'Example FX' } }, ...(top ? { parts: top } : {}) });
+
+  assert.equal(apa(m(['synth-events.json'], ['shared.json'])), true, JSON.stringify(apa.errors));
+  assert.equal(apa(m(['synth-events.json', 'synth-events.json'])), false);
+  assert.equal(apa(m(['apa.json'])), false);
+  assert.equal(apa(m(['Synth Events.json'])), false);
+  assert.equal(apa(m(Array.from({ length: 21 }, (_, i) => `p${i}.json`))), false);
+});
+
+test('a prop may name the control whose setting it holds', () => {
+  const m = (prop) => ({ spec: '0.1', products: { 'example-synth': { name: 'Example Synth' } }, events: { config_snapshot: { label: 'Settings snapshot', props: { sub_g: prop } } }, props: { sub_g: { label: 'Sub gain', control: 'sub_gain' } } });
+
+  assert.equal(apa(m({})), true, JSON.stringify(apa.errors));
+  assert.equal(apa(m({ control: 'sub_gain' })), true, JSON.stringify(apa.errors));
+  assert.equal(apa(m({ control: '' })), false);
+  assert.equal(apa(m({ control: 'x'.repeat(65) })), false);
+  assert.equal(apaPart({ props: { sub_g: { label: 'Sub gain', control: 'sub_gain' } } }), true, JSON.stringify(apaPart.errors));
+});

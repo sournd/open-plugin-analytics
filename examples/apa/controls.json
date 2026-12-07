@@ -38,9 +38,10 @@
     },
     "oversampling": {
       "label": "Oversampling",
-      "description": "A config_snapshot key: the oversampling factor.",
+      "description": "A config_snapshot key: the oversampling factor, which control_changed sends as oversampling_factor.",
       "type": "number",
       "summary": "breakdown",
+      "control": "oversampling_factor",
       "values": {
         "1": "Off",
         "2": "2x",

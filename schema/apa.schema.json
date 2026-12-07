@@ -53,7 +53,8 @@
         "not": {
           "const": "apa.json"
         }
-      }
+      },
+      "description": "Part files that describe every product. At most 20 across the folder, counting each product's parts."
     }
   },
   "$defs": {
@@ -128,6 +129,12 @@
             "average",
             "range"
           ]
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The control ID, as control_changed sends it, whose setting this prop holds (a key of config_snapshot, say)."
         }
       }
     },
@@ -171,6 +178,12 @@
             "average",
             "range"
           ]
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The control ID, as control_changed sends it, whose setting this prop holds (a key of config_snapshot, say)."
         }
       }
     },
@@ -401,6 +414,19 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "parts": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "description": "Part files that describe this product only.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}\\.json$",
+            "not": {
+              "const": "apa.json"
             }
           }
         }
