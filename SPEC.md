@@ -413,8 +413,11 @@ whoever reads the figures click a knob to see that knob's figures. Each hotspot 
 and `y` (its top-left corner) and `w` and `h` (its size), each a fraction of the picture's width
 or height from 0 to 1, so the box fits the picture at any size. `shape` is `rect` (the default)
 or `ellipse` (the ellipse inside the box, for a knob). It names what it is with exactly one of
-`control` (a `control` ID of `control_changed`), `panel` (a panel of `panel_opened`) or `link`
-(a label of `link_opened`), and MAY carry its own `label`. At most 200 on one picture. Hotspots
+`control` (a `control` ID of `control_changed`), `panel` (a panel of `panel_opened`), `link`
+(a label of `link_opened`) or `event` (any event name the product sends, for a switch or key that
+is not a parameter; with `prop` and `value` together it counts only the events where that prop
+was sent with that value, such as `view_mode_changed` with `mode` `simple`), and MAY carry its own
+`label`. At most 200 on one picture. Hotspots
 are data, not code: a reader draws them itself and clips any part of a box that leaves the
 picture.
 
@@ -424,7 +427,8 @@ picture.
   "alt": "The main page, with the sequencer open.",
   "hotspots": [
     { "control": "filter_cutoff", "shape": "ellipse", "x": 0.42, "y": 0.18, "w": 0.08, "h": 0.12 },
-    { "panel": "sequencer", "x": 0.04, "y": 0.62, "w": 0.92, "h": 0.32 }
+    { "panel": "sequencer", "x": 0.04, "y": 0.62, "w": 0.92, "h": 0.32 },
+    { "event": "view_changed", "prop": "view", "value": "simple", "x": 0.70, "y": 0.02, "w": 0.10, "h": 0.05 }
   ]
 }]
 ```

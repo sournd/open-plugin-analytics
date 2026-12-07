@@ -320,6 +320,11 @@
                       "required": [
                         "link"
                       ]
+                    },
+                    {
+                      "required": [
+                        "event"
+                      ]
                     }
                   ],
                   "properties": {
@@ -366,7 +371,33 @@
                     },
                     "label": {
                       "$ref": "#/$defs/label"
+                    },
+                    "event": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "prop": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ],
+                      "maxLength": 256
                     }
+                  },
+                  "dependentRequired": {
+                    "prop": [
+                      "event",
+                      "value"
+                    ],
+                    "value": [
+                      "event",
+                      "prop"
+                    ]
                   }
                 }
               }
